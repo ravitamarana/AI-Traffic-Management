@@ -1,0 +1,6 @@
+Camera,Cars,Motorcycles,Buses,Trucks,Total,Density
+Camera 1,98,2,2,9,111,HIGH
+Camera 2,10,0,1,2,13,MEDIUM
+Camera 3,76,0,4,27,107,HIGH
+Camera 4,1,1,0,5,7,LOW
+ALL CAMERAS,185,3,7,43,238,
