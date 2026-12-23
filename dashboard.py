@@ -2,7 +2,6 @@ import cv2
 import numpy as np
 import os
 from pathlib import Path
-from ultralytics import YOLO
 from modules.weather_enhancement import enhance_frame
 from modules.vehicle_tracker import RoadVehicleTracker, get_density_label
 from modules.ambulance_detector import AmbulanceDetector

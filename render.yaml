@@ -1,0 +1,59 @@
+# Render Blueprint for AI-Powered Intelligent Traffic Management System
+# Deploy directly from GitHub: https://dashboard.render.com/blueprints
+#
+# Services deployed on Render FREE tier (no surprise billing):
+#   1. traffic-ai-api       -> FastAPI REST backend (includes background pipeline thread)
+#   2. traffic-ai-dashboard -> Streamlit Smart-City Control Room UI
+#
+# Note: Free tier instances have 512 MB RAM and sleep when idle.
+# For continuous heavy YOLOv8 video processing, upgrade to Starter+ or enable
+# the optional Background Worker commented at the bottom of this file.
+
+services:
+  - type: web
+    name: traffic-ai-api
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install --upgrade pip && pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision && pip install -r requirements.txt && pip uninstall -y opencv-python && pip install --force-reinstall --no-deps opencv-python-headless>=4.8.0
+    startCommand: uvicorn api.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: ALLOWED_ORIGINS
+        value: "*"
+      - key: MODEL_PATH
+        value: yolov8n.pt
+      - key: VIDEOS_DIR
+        value: videos
+      - key: RESULTS_DIR
+        value: results
+
+  - type: web
+    name: traffic-ai-dashboard
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install --upgrade pip && pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision && pip install -r requirements.txt && pip uninstall -y opencv-python && pip install --force-reinstall --no-deps opencv-python-headless>=4.8.0
+    startCommand: streamlit run four_camera.py --server.port $PORT --server.address 0.0.0.0 --server.headless true --server.enableCORS false --server.enableXsrfProtection false
+    healthCheckPath: /_stcore/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+
+# Optional paid Background Worker (uncomment if upgrading past Free tier):
+#  - type: worker
+#    name: traffic-ai-worker
+#    runtime: python
+#    plan: starter
+#    region: oregon
+#    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+#    startCommand: python worker.py
+#    envVars:
+#      - key: PYTHON_VERSION
+#        value: 3.11.11
+#      - key: WORKER_INTERVAL_SECONDS
+#        value: "0"
